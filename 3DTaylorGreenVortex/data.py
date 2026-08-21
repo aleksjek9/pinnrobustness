@@ -65,9 +65,9 @@ def get_data():
         y_test = pickle.load(f)
 
     #Training and validation indices
-    random_indices = random.sample(range(len(x_test)), 400000)
-    random_indices1 = random_indices[300000:]
-    random_indices = random_indices[:300000]
+    random_indices = random.sample(range(len(x_test)), 330000)
+    random_indices1 = random_indices[275000:]
+    random_indices = random_indices[:275000]
     random_indices.sort()
     random_indices1.sort()
 

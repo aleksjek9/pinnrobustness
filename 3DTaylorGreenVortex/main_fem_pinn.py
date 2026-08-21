@@ -5,7 +5,7 @@ from sklearn.metrics import root_mean_squared_error
 from fem import tgv_vortex
 from data import get_data
 import numpy as np
-import torch
+import torch, glob, re
 
 #This was mpirun with 55 cores for each noise level set
 
@@ -18,7 +18,6 @@ def set_seed(seed):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-noise_level_index_to_run = 0 #Out of 8 noise levels (0-7), which set of parameters to run
 fem_errors = [] #Where PINN/FEM results are saved
 
 #Get x_test and y_test data to evaluate error after
@@ -28,15 +27,29 @@ y_test = y_test[~np.isclose(x_test[:, 3], 0.0), 0:3]
 x_test = x_test[x_test[:, 3] != 0.0]
 
 #Get parameters for noise level we are testing
-pinn = np.load("pinn_parameters.npy")
-pinn_parameters = pinn[noise_level_index_to_run] #shape 8, 30
-set_seed(noise_level_index_to_run)
+files = [f for f in glob.glob("results/pinn_results*.npy")
+         if os.path.basename(f)[len("pinn_results"):-4].isdigit()]
 
-#For each parameter, solve with FEM
-for y in pinn_parameters:
-    fem_result = tgv_vortex([y], pinn=x_test)
-    error = root_mean_squared_error(np.array(fem_result)[:, 0:3], y_test[:, 0:3])
-    fem_errors.append(error)
+pinn_parameters = []
+
+for value in range(0, 8):
+    noise_level = []
+    for file in files:
+        pinn_result = np.load(file, allow_pickle=True)
+        number = pinn_result[1][value]
+        noise_level.append(number)
+    pinn_parameters.append(noise_level)
+        
+set_seed(0)
+
+for level in range(0, 8):
+    noise_level = []
+    for value in pinn_parameters[level]:
+        fem_result = tgv_vortex([float(value)], pinn=x_test)
+        error = root_mean_squared_error(np.array(fem_result)[:, 0:3], y_test[:, 0:3])
+        noise_level.append(error)
+    fem_errors.append(noise_level)
+    np.save("./results/fem_pinn_results_temp.npy", fem_errors)
 
 #Save the noise level we have tested
-np.save("./results/pinn_fem_" + str(noise_level_index_to_run) + ".npy", fem_errors)
+np.save("./results/fem_pinn_results.npy", fem_errors)

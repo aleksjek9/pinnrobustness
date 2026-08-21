@@ -29,7 +29,7 @@ def main():
         noise_levels = [0, 0.001, 0.01, 0.05, 0.1, 0.25, 0.5, 1]
         
         # Run the PINN and baseline experiments
-        PINN_experiment(data, noise_levels, step)
+        #PINN_experiment(data, noise_levels, step)
         traditional_experiment(data, noise_levels, step)
 
 

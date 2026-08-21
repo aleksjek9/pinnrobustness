@@ -67,7 +67,7 @@ def create_ic():
 
     input, output = [], []
 
-    for _ in range(0, 1600):
+    for _ in range(0, 4000):
         x, y, t = np.random.uniform(0, 2 * np.pi), np.random.uniform(0, 2 * np.pi), 0
         input.append([x, y, t])
         
@@ -98,7 +98,7 @@ def create_bc():
 
     input, output = [], []
     
-    for _ in range(0, 400):
+    for _ in range(0, 2000):
         x, y, t = 0, np.random.uniform(0, 2*np.pi), np.random.uniform(0, T+dt)
         input.append([x, y, t])
         input.append([2*np.pi, y, t])
@@ -156,10 +156,10 @@ def create_training_data(x_test, y_test):
     '''From full dataset, samples for training and validation set.'''
 
     # Making sure that selection is without replacement
-    indices = random.sample(range(1, len(x_test)), 6000)
+    indices = random.sample(range(1, len(x_test)), 119070)
 
-    random_indices = sorted(indices[:5000])
-    random_indices1 = sorted(indices[5000:])
+    random_indices = sorted(indices[:99225])
+    random_indices1 = sorted(indices[99225:])
 
     x_train, y_train, x_val, y_val = [], [], [], []
 

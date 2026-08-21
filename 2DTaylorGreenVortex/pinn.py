@@ -75,8 +75,8 @@ def PINN_experiment(data, noise, step, verbose=True, rerun=False):
 
             pred = PINN.forward(x_test)
 
-            u_pred = gradient(pred[:, 0], x, create=False)
-            v_pred = -1 *gradient(pred[:, 0], y, create=False)
+            u_pred = gradient(pred[:, 0], y, create=False)
+            v_pred = -1 *gradient(pred[:, 0], x, create=False)
             # p_pred = pred[:, 1]
 
             pred = torch.stack((u_pred, v_pred), dim=1)

@@ -269,8 +269,12 @@ class Model(nn.Module):
         pde_loss3 = v_t + u_pred*v_x+v_pred*v_y+w_pred*v_z+p_y-viscosity*(v_xx + v_yy + v_zz)
         pde_loss4 = w_t + u_pred*w_x+v_pred*w_y+w_pred*w_z+p_z-viscosity*(w_xx + w_yy + w_zz)
 
-        loss = pde_loss1 +pde_loss2 + pde_loss3 + pde_loss4
-        loss = torch.square(loss).mean()
+        loss = (
+            torch.mean(pde_loss1 ** 2) +
+            torch.mean(pde_loss2 ** 2) +
+            torch.mean(pde_loss3 ** 2) +
+            torch.mean(pde_loss4 ** 2)
+        )
 
         return loss
     

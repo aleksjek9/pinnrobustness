@@ -120,8 +120,8 @@ class Model(nn.Module):
         input = torch.stack((x, y, t), dim=1)
         output = self.forward(input)
         
-        u_pred = gradient(output[:, 0], x)
-        v_pred = -1 * gradient(output[:, 0], y)
+        u_pred = gradient(output[:, 0], y)
+        v_pred = -1 * gradient(output[:, 0], x)
         p_pred = output[:, 1]
         output = torch.stack((u_pred, v_pred, p_pred), dim=1)
         
@@ -146,8 +146,8 @@ class Model(nn.Module):
         x.requires_grad, y.requires_grad, t.requires_grad = True, True, True
         x_test = torch.stack((x, y, t), dim=1)
         pred = self.forward(x_test)
-        u_pred = gradient(pred[:, 0], x, create=False)
-        v_pred = -1 *gradient(pred[:, 0], y, create=False)
+        u_pred = gradient(pred[:, 0], y, create=False)
+        v_pred = -1 *gradient(pred[:, 0], x, create=False)
         pred = torch.stack((u_pred, v_pred), dim=1)
         error = self.root_mean_squared_error(pred, self.y_test)
         self.total_history.append(error)
@@ -193,6 +193,45 @@ class Model(nn.Module):
             self.weights_history = []
             self.total_history = []
 
+    def flush_histories(self):
+
+        with open('results/minutes_' + self.name + '.txt', 'a') as f:
+                for item in self.minutes:
+                    f.write(f"{item}, ")
+
+        with open('results/phy_history_' + self.name + '.txt', 'a') as f:
+            for item in self.phy_history:
+                f.write(f"{item}, ")
+
+        with open('results/data_history_' + self.name + '.txt', 'a') as f:
+            for item in self.data_history:
+                f.write(f"{item}, ")
+
+        with open('results/val_history_' + self.name + '.txt', 'a') as f:
+            for item in self.val_history:
+                f.write(f"{item}, ")
+
+        with open('results/parameter_history_' + self.name + '.txt', 'a') as f:
+            for item in self.parameter_history:
+                f.write(f"{item}, ")
+
+        with open('results/weights_history_' + self.name + '.txt', 'a') as f:
+            for item in self.weights_history:
+                f.write(f"{item}, ")
+                
+        with open('results/total_history_' + self.name + '.txt', 'a') as f:
+            for item in self.total_history:
+                f.write(f"{item}, ")
+        
+        # Empty lists until next writing
+        self.minutes = []
+        self.phy_history = []
+        self.data_history = []
+        self.val_history = []
+        self.parameter_history = []
+        self.weights_history = []
+        self.total_history = []
+
     def phy_loss(self, pde):
         """
         Calculate the physics loss.
@@ -207,8 +246,8 @@ class Model(nn.Module):
 
         viscosity = torch.nn.functional.softplus(self.visc) + 0.00314159265
 
-        u_pred = gradient(output[:, 0], x)
-        v_pred = -1 * gradient(output[:, 0], y)
+        u_pred = gradient(output[:, 0], y)
+        v_pred = -1 * gradient(output[:, 0], x)
         p_pred = output[:, 1]
 
         u_t = gradient(u_pred, t, create=False)
@@ -231,7 +270,11 @@ class Model(nn.Module):
         pde_loss2 = u_t + u_pred*u_x + v_pred*u_y + p_x - viscosity*(u_xx+u_yy)
         pde_loss3 = v_t + u_pred*v_x+v_pred*v_y+p_y-viscosity*(v_xx + v_yy)
 
-        loss = torch.square(pde_loss2 + pde_loss3).mean()
+        loss_u = torch.mean(pde_loss2**2)
+        loss_v = torch.mean(pde_loss3**2)
+
+        loss = loss_u + loss_v
+        
         return loss
     
     def save_if_best(self, val_loss, phy_loss):
@@ -357,5 +400,6 @@ class Model(nn.Module):
         self.ev = val
         self.pde = pde
         self.lbfgs_optimizer.step(self.closure)
+        self.flush_histories()
         torch.save(self.network.state_dict(), "results/longest_running_model" + self.name + ".hdf5")
         self.network.load_state_dict(torch.load("results/best_later_val" + self.name + ".hdf5"))
