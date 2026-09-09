@@ -1,7 +1,5 @@
 # pinnrobustness
 
-To run the FEM code, it is probably easiest to create a Docker container using the files provided in the Reproducibility folder.
-Alternatively, you can try to create a container from `https://github.com/scientificcomputing/packages/pkgs/container/fenics-gmsh`.
-After you have to install PyTorch, Sklearn, Bayesian hyperoptimizer and an older version of NumPy like "`pip install 'numpy<2'`".
-Finally, you can install fenics-adjoint using "`python3 -m pip install git+https://github.com/dolfin-adjoint/dolfin-adjoint.git@main`".
-Please contact aleksandra.jekic@ntnu.no if you have any questions about or problems with the code in this repository.
+This repository contains code and configuration needed to reproduce the experiments from the article "Examining the robustness of Physics-Informed Neural Networks to noise for Inverse Problems" by Aleksandra Jekic, Afroditi Natsaridou, Signe Riemer-Sørensen, Helge Langseth and Odd Erik Gundersen. This is provided to allow readers to verify the results of the study, understand the setup of the experiments and facilitate further research.
+
+Complete instructions for reproducing the experiments are found in the reproducibility folder. To run the FEM code, it is probably easiest to create a Docker container in the Reproducibility folder. Optionally, you may create a container from `https://github.com/scientificcomputing/packages/pkgs/container/fenics-gmsh`. After you have to install PyTorch, Sklearn, Bayesian hyperoptimizer and an older version of NumPy like "`pip install 'numpy<2'`". Finally, you can install fenics-adjoint using "`python3 -m pip install git+https://github.com/dolfin-adjoint/dolfin-adjoint.git@main`". Please contact aleksandra.jekic@ntnu.no if you have questions or problems with this repository.
