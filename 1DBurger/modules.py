@@ -293,34 +293,63 @@ class Model(nn.Module):
             """Gradient pathologies adaptive weight from https://arxiv.org/abs/2001.04536."""
             '''if iter % 10 == 0:
                 # Get max gradient of physics loss
+                
                 phy_loss = self.phy_loss(pde)
                 self.adam_optimizer.zero_grad()
                 phy_loss.backward()
-                gradients = []
+                
+                layer_max_grads = []
 
-                for param in self.parameters():
-                    if param.grad is not None:
-                        gradients.append(param.grad.abs().max())
-
-                max_gradient = torch.max(torch.stack(gradients))
-                max_grad = max_gradient.item()
-
-                # Get mean absolute gradient of data loss
-                loss = self.mse_loss(cc) + self.mse_loss(ic) + self.mse_loss(bc)
+                for layer in self.network:
+                
+                    if isinstance(layer, nn.Linear):
+                
+                        if layer.weight.grad is not None:
+                
+                            layer_max_grads.append(
+                                layer.weight.grad.detach()
+                                .abs()
+                                .max()
+                            )
+                
+                max_grad = torch.stack(
+                    layer_max_grads 
+                ).max().item()
+                
+                cc_loss = self.mse_loss(cc)
+                bc_loss = self.mse_loss(self.bc)
+                ic_loss = self.mse_loss(self.ic)
+                data_loss = cc_loss + bc_loss + ic_loss
+                data_loss = self.weight * data_loss
                 self.adam_optimizer.zero_grad()
-                loss.backward()
-                gradients = []
+                data_loss.backward()
 
-                for param in self.parameters():
-                    if param.grad is not None:
-                        gradients.append(param.grad.abs())
+                layer_mean_grads = []
 
-                all_gradients = torch.cat([g.view(-1) for g in gradients])
-                mean_gradient = all_gradients.mean()
-                mean_grad = mean_gradient.item()
-
-                # Calculate the new weight using alpha=0.9 | note that 1.0 - alpha = 0.1
-                self.weight = 0.1 * self.weight + 0.9 * (max_grad / mean_grad)
+                for layer in self.network:
+                
+                    if isinstance(layer, nn.Linear):
+                
+                        if layer.weight.grad is not None:
+                
+                            layer_mean_grads.append(
+                                layer.weight.grad.detach()
+                                .abs()
+                                .mean()
+                            )
+                
+                mean_grad = torch.stack(
+                    layer_mean_grads
+                ).mean().item()
+                
+                raw_ratio = max_grad / mean_grad
+                
+                self.weights_history.append(self.weight)
+                self.weight = (
+                    0.9 * self.weight
+                    + 0.1 * raw_ratio
+                )
+                
                 print("New weight:", self.weight)'''
                 
         #self.network.load_state_dict(torch.load("best.hdf5"))
