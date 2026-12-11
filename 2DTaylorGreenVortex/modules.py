@@ -33,9 +33,9 @@ class Model(nn.Module):
         
         self.id = str(uuid.uuid4())[:5]
         self.start_time = time.time()
-        self.patience = 0
         self.epoch = 0
         self.weight = 1
+        self.best_weight = None
         self.minutes = []
         self.phy_history = []
         self.data_history = []
@@ -53,13 +53,12 @@ class Model(nn.Module):
         self.adam_optimizer = optim.AdamW(self.network.parameters(), weight_decay=0)
         self.lbfgs_optimizer = torch.optim.LBFGS(
             self.network.parameters(),
-            lr=1,
+            lr=1.0,
             max_iter=50000,
-            max_eval=None,
-            tolerance_grad=1e-16,
-            tolerance_change=1e-16,
             history_size=50,
-            line_search_fn="strong_wolfe",
+            tolerance_grad=1e-9,
+            tolerance_change=1e-12,
+            line_search_fn="strong_wolfe"
         )
 
         self.val_loss = None
@@ -75,25 +74,25 @@ class Model(nn.Module):
 
         network = []
 
-        network.append(nn.Linear(3, 20).double())
-        network.append(nn.Tanh().double())
-        network.append(nn.Linear(20, 20).double())
-        network.append(nn.Tanh().double())
-        network.append(nn.Linear(20, 20).double())
-        network.append(nn.Tanh().double())
-        network.append(nn.Linear(20, 20).double())
-        network.append(nn.Tanh().double())
-        network.append(nn.Linear(20, 20).double())
-        network.append(nn.Tanh().double())
-        network.append(nn.Linear(20, 20).double())
-        network.append(nn.Tanh().double())
-        network.append(nn.Linear(20, 20).double())
-        network.append(nn.Tanh().double())
-        network.append(nn.Linear(20, 20).double())
-        network.append(nn.Tanh().double())
-        network.append(nn.Linear(20, 20).double())
-        network.append(nn.Tanh().double())
-        network.append(nn.Linear(20, 2).double())
+        network.append(nn.Linear(3, 20))
+        network.append(nn.Tanh())
+        network.append(nn.Linear(20, 20))
+        network.append(nn.Tanh())
+        network.append(nn.Linear(20, 20))
+        network.append(nn.Tanh())
+        network.append(nn.Linear(20, 20))
+        network.append(nn.Tanh())
+        network.append(nn.Linear(20, 20))
+        network.append(nn.Tanh())
+        network.append(nn.Linear(20, 20))
+        network.append(nn.Tanh())
+        network.append(nn.Linear(20, 20))
+        network.append(nn.Tanh())
+        network.append(nn.Linear(20, 20))
+        network.append(nn.Tanh())
+        network.append(nn.Linear(20, 20))
+        network.append(nn.Tanh())
+        network.append(nn.Linear(20, 2))
 
         return nn.Sequential(*network)
 
@@ -107,7 +106,7 @@ class Model(nn.Module):
         return output
 
 
-    def mse_loss(self, data):
+    def mse_loss(self, data, pressure=True):
         """Calculate data loss."""
 
         if len(data[0]) == 0:
@@ -123,13 +122,14 @@ class Model(nn.Module):
         u_pred = gradient(output[:, 0], y)
         v_pred = -1 * gradient(output[:, 0], x)
         p_pred = output[:, 1]
-        output = torch.stack((u_pred, v_pred, p_pred), dim=1)
+
+        if pressure:
+            output = torch.stack((u_pred, v_pred, p_pred), dim=1)
+        else:
+            output = torch.stack((u_pred, v_pred), dim=1)
         
         data_loss = torch.mean((output - data[1]) ** 2)
         return data_loss
-    
-    def root_mean_squared_error(self, y_true, y_pred):
-        return torch.sqrt(torch.mean((y_true - y_pred) ** 2))
 
     def save_history(self, elapsed_minutes, phy_loss, cc_loss, val, visc):
         """
@@ -142,15 +142,8 @@ class Model(nn.Module):
         self.data_history.append(cc_loss)
         self.parameter_history.append(visc)
         
-        x, y, t = self.x_test[:, 0], self.x_test[:, 1], self.x_test[:, 2]
-        x.requires_grad, y.requires_grad, t.requires_grad = True, True, True
-        x_test = torch.stack((x, y, t), dim=1)
-        pred = self.forward(x_test)
-        u_pred = gradient(pred[:, 0], y, create=False)
-        v_pred = -1 *gradient(pred[:, 0], x, create=False)
-        pred = torch.stack((u_pred, v_pred), dim=1)
-        error = self.root_mean_squared_error(pred, self.y_test)
-        self.total_history.append(error)
+        test_loss = self.mse_loss([self.x_test, self.y_test], pressure=False)
+        self.total_history.append(test_loss.item())
         
         self.val_history.append(val)
 
@@ -285,6 +278,7 @@ class Model(nn.Module):
         
         if (self.later_val_loss is None or self.later_val_loss > val_loss) and self.epoch > 10000:
             self.later_val_loss = val_loss
+            self.best_weight = self.weight
             torch.save(self.network.state_dict(), "results/best_later_val" + self.name + ".hdf5")
             with open("results/val_saved_epoch_" + self.name + "_" + self.id + ".txt", "w") as f:
                 f.write(str(self.epoch))
@@ -313,7 +307,11 @@ class Model(nn.Module):
         elapsed_time = time.time() - self.start_time
         elapsed_minutes = elapsed_time / 60
 
-        print("Epoch: ", self.epoch, " Minutes: ", elapsed_minutes, " Phy_loss: ", phy_loss.item(), " Data_loss: ", data_loss.item(), " Parameter: ", torch.nn.functional.softplus(self.visc).item() + 0.00314159265)
+        if lbfgs:
+            self.cl_call += 1
+            print("Epoch: ", self.epoch, "Closure call: ", self.cl_call, " Minutes: ", elapsed_minutes, " Phy_loss: ", phy_loss.item(), " Data_loss: ", data_loss.item(), " Parameter: ", torch.nn.functional.softplus(self.visc).item() + 0.00314159265)
+        else:
+            print("Epoch: ", self.epoch, " Minutes: ", elapsed_minutes, " Phy_loss: ", phy_loss.item(), " Data_loss: ", data_loss.item(), " Parameter: ", torch.nn.functional.softplus(self.visc).item() + 0.00314159265)
         
         self.save_history(
             elapsed_minutes, 
@@ -323,7 +321,6 @@ class Model(nn.Module):
             torch.nn.functional.softplus(self.visc).item() + 0.00314159265
         )
         
-        
         self.save_if_best(val_loss, phy_loss)
             
         return total_loss
@@ -331,7 +328,6 @@ class Model(nn.Module):
     def closure(self):
         """Helper function necessary for L-BFGS."""
 
-        self.epoch += 1
         self.lbfgs_optimizer.zero_grad()
         loss = self.loss_fn(self.cc, self.ev, self.pde, lbfgs=True)
         loss.backward()
@@ -353,11 +349,8 @@ class Model(nn.Module):
             loss.backward()
             self.adam_optimizer.step()
 
-            if self.patience > 60000:
-                iter = iterations
-
             """Gradient pathologies adaptive weight from https://arxiv.org/abs/2001.04536."""
-            '''if iter % 10 == 0:
+            if iter % 10 == 0:
                 # Get max gradient of physics loss
                 
                 phy_loss = self.phy_loss(pde)
@@ -416,15 +409,21 @@ class Model(nn.Module):
                     + 0.1 * raw_ratio
                 )
                 
-                print("New weight:", self.weight)'''
-        
-        self.patience = 0
+                print("New weight:", self.weight)
 
-        # Train with L-BFGS
+        self.network.load_state_dict(torch.load("results/best_later_val" + self.name + ".hdf5"))
+        self.weight = self.best_weight
+
+        # Needed for L-BFGS optimizer step
         self.cc = cc
         self.ev = val
         self.pde = pde
-        self.lbfgs_optimizer.step(self.closure)
+
+        for _ in range(0, 1):
+            self.cl_call = 0
+            self.lbfgs_optimizer.step(self.closure)
+
         self.flush_histories()
+        
         torch.save(self.network.state_dict(), "results/longest_running_model" + self.name + ".hdf5")
         self.network.load_state_dict(torch.load("results/best_later_val" + self.name + ".hdf5"))

@@ -31,7 +31,8 @@ def PINN_experiment(data, noise, step, verbose=True, rerun=False):
         all_data = np.load("./results/pinn_results.npy", allow_pickle=True)
         return all_data
 
-    data = prepare_tensor(data)
+    x_test_fem = prepare_tensor(data)[0]
+    data = prepare_tensor(data, dtype=torch.float32)
 
     rmse = []
     estimated_parameter = []
@@ -87,7 +88,7 @@ def PINN_experiment(data, noise, step, verbose=True, rerun=False):
             noise_rmse.append(error)
 
             # Save RMSE using estimated parameters with FEM
-            fem_result = tgv_vortex([viscosity], pinn=x_test)
+            fem_result = tgv_vortex([viscosity], pinn=x_test_fem)
             error = root_mean_squared_error(np.array(fem_result)[:, 0:2], y_test)
             noise_fem_error.append(error)
 

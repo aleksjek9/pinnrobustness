@@ -12,7 +12,7 @@ def worker(noise_level, seed):
     [
         "mpirun",
         "-n", "10",
-        sys.executable,   # <-- use the same Python interpreter
+        sys.executable, #Use the same Python interpreter
         "single_trad.py",
         "--noise", str(noise_level),
         "--seed", str(seed)

@@ -67,14 +67,15 @@ class Optimizer:
             return np.nan
 
         indexes = self.indexes + self.val_indexes
+        y_train_val = np.concatenate((self.y_train, self.y_val))
 
         error, self.gradient = self.get_gradient(
-            self.l2_lambda, 
-            indexes, 
-            results, 
-            self.y_train, 
-            control_variable, 
-            solution_comparison, 
+            self.l2_lambda,
+            indexes,
+            results,
+            y_train_val,
+            control_variable,
+            solution_comparison,
             map
         )
         return error
@@ -104,7 +105,7 @@ class Optimizer:
         """Solves the inverse problem using Sequential Least Squares Programming optimizer."""
 
         options = {
-            "ftol": 1e-16, 
+            "ftol": 1e-10, 
             "maxiter": 100
         }
         

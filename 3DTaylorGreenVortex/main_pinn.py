@@ -25,9 +25,6 @@ def main():
     noise levels for the PINN experiment.
     """
 
-
-    data = get_data()
-
     for step in range(0, 30):
         data = get_data()
         noise_levels = [0, 0.001, 0.01, 0.05, 0.1, 0.25, 0.5, 1]

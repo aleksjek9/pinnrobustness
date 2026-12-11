@@ -10,7 +10,7 @@ Simply run main.py from the container provided.
 
 ## 2D Taylor-Green Vortex
 
-Since we ran multiple instances of this in parallell to complete the experiments in time, to reproduce
+Since we ran multiple instances of this in parallel to complete the experiments in time, to reproduce
 our runs one has to run main_fem.py and main_pinn.py with different seeds for different steps to repeat the calculations.
 
 Both the seed and step is controlled in main.py. In line 15, you change set_seed(1) to set_seed(2), etc.
@@ -18,42 +18,27 @@ The steps run are controlled in line 27. For example, you change "for step in ra
 
 ### main_fem.py
 
-Seed: 1, Steps: 0, 1, 2, 3, 4
-
+Seed: 1, Steps: 0, 1, 2, 3, 4.
 Seed: 2, Steps: 0, 1, 2, 3.
-
 Seed: 3, Steps: 0, 1, 2, 3.
-
 Seed: 4, Steps: 0, 1, 2, 3.
-
-Seed: 5, Steps: 0, 1, 2, 3.
-
+Seed: 5, Steps: 0, 1, 2, 3, 4.
 Seed: 6, Steps: 0, 1, 2, 3.
-
 Seed: 7, Steps: 0.
-
 Seed: 8, Steps: 0.
-
-Seed: 9, Steps: 0, 1, 2.
+Seed: 9, Steps: 0, 1.
 
 Total steps: 30.
 
 ### main_pinn.py
 
-Seed: 1, Steps: 0, 1, 2, 3, 4.
-
-Seed: 2, Steps: 0.
-
-Seed: 3, Steps: 0.
-
-Seed: 4, Steps: 0, 1, 2, 3, 4.
-
-Seed: 5, Steps: 0, 1, 2, 3, 4.
-
-Seed: 6, Steps: 0, 1, 2, 3, 4.
-
-Seed: 7, Steps: 0, 1, 2, 3, 4.
-
+Seed: 1, Steps: 0, 1, 2.
+Seed: 2, Steps: 0, 1, 2, 3.
+Seed: 3, Steps: 0, 1, 2, 3.
+Seed: 4, Steps: 0, 1, 2, 3.
+Seed: 5, Steps: 0, 1, 2, 3.
+Seed: 6, Steps: 0, 1, 2, 3.
+Seed: 7, Steps: 0, 1, 2, 3.
 Seed: 8, Steps: 0, 1, 2.
 
 Total steps: 30.
@@ -64,49 +49,13 @@ Same as above, except the PINN/FEM results were gathered after main_pinn.py had 
 
 ### main_fem.py
 
-Seed: 1, Steps: 0, 1, 2, 3.
-
-Seed: 2, Steps: 0, 1, 2, 3.
-
-Seed: 3, Steps: 0, 1, 2, 3.
-
-Seed: 4, Steps: 0, 1, 2.
-
-Seed: 5, Steps: 0, 1, 2, 3.
-
-Seed: 6, Steps: 0, 1, 2.
-
-Seed: 7, Steps: 0, 1.
-
-Seed: 8, Steps: 0, 1.
-
-Seed: 9, Steps: 0, 1.
-
-Seed: 10, Steps: 0, 1.
+Seed: 1, Steps: .
 
 Total steps: 30.
 
 ### main_pinn.py
 
-Seed: 1, Steps: 0, 1, 2.
-
-Seed: 2, Steps: 0, 1, 2.
-
-Seed: 3, Steps: 0, 1, 2.
-
-Seed: 4, Steps: 0, 1, 2.
-
-Seed: 5, Steps: 0, 1, 2.
-
-Seed: 6, Steps: 0, 1, 2.
-
-Seed: 7, Steps: 0, 1, 2.
-
-Seed: 8, Steps: 0, 1, 2.
-
-Seed: 9, Steps: 0, 1, 2.
-
-Seed: 10, Steps: 0, 1, 2.
+Seed: 1, Steps: .
 
 Total steps: 30.
 

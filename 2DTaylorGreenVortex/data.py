@@ -21,12 +21,12 @@ def add_noise(data, noise_level=0):
     return noisy_data
 
 
-def prepare_tensor(data):
+def prepare_tensor(data, dtype=torch.float64):
     '''Makes tensors out of lists.'''
     
     if len(data) == 1:
-        return torch.tensor(data)
-    return [torch.tensor(entry) for entry in data]
+        return torch.tensor(data, dtype=dtype)
+    return [torch.tensor(entry, dtype=dtype) for entry in data]
 
 
 def create_data():

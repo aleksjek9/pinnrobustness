@@ -49,7 +49,7 @@ class Optimizer:
         pressure_rmse = np.sqrt(np.mean((np.array(predictions)[:, 3] - y_train_val[~np.isclose(x_train_val[:, 3], 0.0), 3]) ** 2))
         print(rmse)
 
-        return rmse - float((self.l2_lambda*self.viscosity[0])**2)
+        return mse - float((self.l2_lambda*self.viscosity[0])**2)
 
     def validation(self):
         #Return error on validation set

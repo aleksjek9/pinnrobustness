@@ -25,10 +25,9 @@ set_seed(seed)
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 
 data = get_data()
-data = prepare_tensor(data)
 
 # Add noise to data  
-x_test, y_test, x_train, y_train, x_bc, y_bc, x_ic, y_ic, x_val, y_val, pde_x, random_indices = prepare_tensor(data)
+x_test, y_test, x_train, y_train, x_bc, y_bc, x_ic, y_ic, x_val, y_val, pde_x, random_indices = prepare_tensor(data, dtype=torch.float32)
 y_train_noise, y_val_noise = add_noise([y_train, y_val], noise_level=noise_level)
 
 clock_start = time.time()

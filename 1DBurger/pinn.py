@@ -34,8 +34,6 @@ def PINN_experiment(data, noise, verbose=True, rerun=False):
         all_data = np.load("./results/pinn_results.npy", allow_pickle=True)
         return all_data
 
-    data = prepare_tensor(data)
-
     rmse = []
     estimated_parameter = []
     parameter_error = []
@@ -51,7 +49,7 @@ def PINN_experiment(data, noise, verbose=True, rerun=False):
 
         for sample in range(samples):
             # Add noise to data
-            x_test, y_test, x_train, y_train, x_bc, y_bc, x_ic, y_ic, x_val, y_val, pde_x, random_indices = prepare_tensor(data)
+            x_test, y_test, x_train, y_train, x_bc, y_bc, x_ic, y_ic, x_val, y_val, pde_x, random_indices = prepare_tensor(data, dtype=torch.float32)
 
             seed = random.randint(0, 2**32 - 1)
             mp.set_start_method("spawn", force=True)

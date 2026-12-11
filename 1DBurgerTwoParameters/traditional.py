@@ -66,7 +66,7 @@ def traditional_experiment(data, noise, verbose=True, rerun=False, lambdas=[0,0,
             print("Test set, RMSE: " + str(noise_rmse[-1]))
             print(noise_stats)
             
-            if (sample == samples - 1) or noise_level == 0:
+            if (sample == samples - 1):
                 # After the last sample, we have to save everything
                 rmse.append(noise_rmse)
                 estimated_parameter.append(noise_estimated_parameter)
@@ -74,7 +74,6 @@ def traditional_experiment(data, noise, verbose=True, rerun=False, lambdas=[0,0,
                 estimated_advection.append(noise_estimated_advection)
                 advection_error.append(noise_advection_error)
                 stats.append(noise_stats)
-                break #For noise_level = 0
 
     all_results = [np.array(rmse, dtype=object),np.array(estimated_parameter, dtype=object), np.array(parameter_error, dtype=object), np.array(stats, dtype=object), np.array(estimated_advection, dtype=object), np.array(advection_error, dtype=object)]
     arr = np.empty(len(all_results), dtype=object)

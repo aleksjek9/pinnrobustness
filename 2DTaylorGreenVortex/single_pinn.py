@@ -27,7 +27,7 @@ def single_run():
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
 
     data = get_data()
-    data = prepare_tensor(data)
+    data = prepare_tensor(data, dtype=torch.float32)
 
     x_test, y_test, x_train, y_train, x_val, y_val, pde_x, ic, bc = data
     y_train_noise, y_val_noise = add_noise([y_train, y_val], noise_level=noise_level)

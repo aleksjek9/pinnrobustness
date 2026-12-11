@@ -16,7 +16,7 @@ def get_solution_indexes(y_train, indexes, solution_comparison, map):
     """Get the training data from the full solution."""
 
     new_y_train = []
-    y_train = np.array(y_train).reshape(10, 256)
+    y_train = np.array(y_train).reshape(12, 256)
 
     for step in y_train:
         solution_comparison.vector()[:] = step

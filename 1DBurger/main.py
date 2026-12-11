@@ -16,7 +16,6 @@ set_seed(10)
 
 from data import get_data
 from pinn import PINN_experiment
-from graphing import graph_data
 from traditional import traditional_experiment
 
 def main():

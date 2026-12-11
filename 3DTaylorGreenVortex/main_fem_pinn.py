@@ -6,6 +6,10 @@ from fem import tgv_vortex
 from data import get_data
 import numpy as np
 import torch, glob, re
+from mpi4py import MPI
+
+comm = MPI.COMM_WORLD
+rank = comm.Get_rank()
 
 #This was mpirun with 55 cores for each noise level set
 
@@ -49,7 +53,9 @@ for level in range(0, 8):
         error = root_mean_squared_error(np.array(fem_result)[:, 0:3], y_test[:, 0:3])
         noise_level.append(error)
     fem_errors.append(noise_level)
-    np.save("./results/fem_pinn_results_temp.npy", fem_errors)
+    if rank == 0:
+        np.save("./results/fem_pinn_results_temp.npy", fem_errors)
 
 #Save the noise level we have tested
-np.save("./results/fem_pinn_results.npy", fem_errors)
+if rank == 0:
+    np.save("./results/fem_pinn_results.npy", fem_errors)

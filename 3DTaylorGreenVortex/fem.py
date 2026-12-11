@@ -66,21 +66,35 @@ def calculate_normalizer(p_next, mesh):
     mean_pressure = integral_p / domain
 
     return mean_pressure
-    
-def tgv_vortex(visc, slsqp=[], pinn=[]):
 
-    complete = False
-    
-    while not complete:
-    
+def tgv_vortex(visc, slsqp=[], pinn=[], max_retries=10):
+
+    for attempt in range(max_retries):
+
         try:
             predictions = tgv_vortex_go(visc, slsqp, pinn)
-            complete = True
+            local_success = True
+
         except Exception as e:
-            print("Probably parallelization error with initialization.")
-            print("Actual error:", e)
-            
-    return predictions
+            print(
+                f"[Rank {rank}] TGV failed on attempt "
+                f"{attempt + 1}: {e}",
+                flush=True
+            )
+            local_success = False
+            predictions = None
+
+        global_success = comm.allreduce(
+            local_success,
+            op=MPI.LAND
+        )
+
+        if global_success:
+            return predictions
+
+        comm.Barrier()
+
+    raise RuntimeError("TGV solve failed on all MPI ranks after retries.")
     
 
 def tgv_vortex_go(visc, slsqp=[], pinn=[]):

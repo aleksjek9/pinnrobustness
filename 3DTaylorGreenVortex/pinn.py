@@ -45,7 +45,7 @@ def PINN_experiment(data, noise, step, verbose=True, rerun=False):
         all_data = np.load("./results/pinn_results.npy", allow_pickle=True)
         return all_data
 
-    data = prepare_tensor(data)
+    data = prepare_tensor(data, dtype=torch.float32)
 
     rmse = []
     estimated_parameter = []
