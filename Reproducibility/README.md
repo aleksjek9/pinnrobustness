@@ -64,7 +64,25 @@ Same as above, except the PINN/FEM results were gathered after main_pinn.py had 
 
 ### main_fem.py
 
-Seed: 1, Steps: .
+Seed: 1, Steps: 0, 1, 2, 3.
+
+Seed: 2, Steps: 0, 1, 2, 3.
+
+Seed: 3, Steps: 0, 1, 2, 3.
+
+Seed: 4, Steps: 0, 1, 2.
+
+Seed: 5, Steps: 0, 1, 2, 3.
+
+Seed: 6, Steps: 0, 1, 2.
+
+Seed: 7, Steps: 0, 1.
+
+Seed: 8, Steps: 0, 1.
+
+Seed: 9, Steps: 0, 1.
+
+Seed: 10, Steps: 0, 1.
 
 Total steps: 30.
 
