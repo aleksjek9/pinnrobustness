@@ -60,7 +60,7 @@ Total steps: 30.
 
 ## 3D Taylor-Green Vortex
 
-Same as above, except the PINN/FEM results were gathered after main_pinn.py had completed by running main_fem_pinn.py. This was to avoid occupying many cores for the FEM solvers while training PINNs on the GPU.
+Same as above, except the PINN/FEM results were gathered after main_pinn.py had completed by running main_fem_pinn.py (with no changes) in each folder for each seed. This separation was done to avoid occupying many cores for the FEM solvers while training PINNs on the GPU.
 
 ### main_fem.py
 
