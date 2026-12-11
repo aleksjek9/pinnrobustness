@@ -70,8 +70,21 @@ Total steps: 30.
 
 ### main_pinn.py
 
-Seed: 1, Steps: .
+Seed: 1, Steps: 0.
+Seed: 2, Steps: 0, 1.
+Seed: 3, Steps: 0, 1.
+Seed: 4, Steps: 0, 1.
+Seed: 5, Steps: 0, 1.
+Seed: 6, Steps: 0, 1.
+Seed: 7, Steps: 0, 1.
+Seed: 8, Steps: 0, 1.
+Seed: 9, Steps: 0, 1.
+Seed: 10, Steps: 0.
+Seed: 11, Steps: 0, 1.
+Seed: 12, Steps: 0, 1.
+Seed: 13, Steps: 0, 1.
+Seed: 14, Steps: 0, 1.
+Seed: 15, Steps: 0, 1.
+Seed: 16, Steps: 0, 1.
 
 Total steps: 30.
-
-
